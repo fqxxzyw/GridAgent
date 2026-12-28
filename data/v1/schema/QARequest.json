@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Query",
+      "type": "string",
+      "description": "用户问题，仅供只读检索"
+    },
+    "conversation_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Conversation Id",
+      "type": "string",
+      "description": "会话编号，不能代替身份"
+    }
+  },
+  "required": [
+    "query",
+    "conversation_id"
+  ],
+  "title": "QARequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "问答请求"
+}

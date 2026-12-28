@@ -1,0 +1,74 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "alarm_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Alarm Id",
+      "type": "string",
+      "description": "当前台区快照内唯一的告警编号"
+    },
+    "type": {
+      "enum": [
+        "OUTAGE",
+        "RECOVERY",
+        "COMMUNICATION_FAILURE",
+        "OVERCURRENT",
+        "LEAKAGE"
+      ],
+      "title": "Type",
+      "type": "string",
+      "description": "历史告警类别"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+      "title": "Occurred At",
+      "type": "string",
+      "description": "告警发生时间"
+    },
+    "cleared_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cleared At",
+      "description": "告警解除时间，未解除为空"
+    },
+    "source": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Source",
+      "type": "string",
+      "description": "权威来源系统编码"
+    },
+    "meter_ids": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "maxItems": 50000,
+      "minItems": 1,
+      "title": "Meter Ids",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "此条历史告警关联的户表"
+    }
+  },
+  "required": [
+    "alarm_id",
+    "type",
+    "occurred_at",
+    "source",
+    "meter_ids"
+  ],
+  "title": "Alarm",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "历史告警"
+}

@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "task_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Task Id",
+      "type": "string",
+      "description": "内部业务任务号，与外部工单号分开"
+    },
+    "status": {
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "WAITING_REVIEW",
+        "MANUAL_REQUIRED",
+        "REJECTED",
+        "DISPATCH_UNKNOWN",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED"
+      ],
+      "title": "Status",
+      "type": "string",
+      "description": "业务任务状态"
+    }
+  },
+  "required": [
+    "task_id",
+    "status"
+  ],
+  "title": "TaskAccepted",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "任务受理响应"
+}

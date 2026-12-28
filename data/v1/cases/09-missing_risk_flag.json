@@ -1,0 +1,249 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "missing_risk_flag",
+  "as_of": "2026-12-18T02:00:12Z",
+  "request": {
+    "event_id": "EVT-MR-001",
+    "area_id": "T001",
+    "meter_ids": [
+      "M001",
+      "M002",
+      "M003"
+    ],
+    "alarm_type": "OUTAGE",
+    "alarm_time": "2026-12-18T02:00:00Z"
+  },
+  "snapshot": {
+    "tenant_id": "ORG001",
+    "area_id": "T001",
+    "topology_version": "TOPO-V001",
+    "root_ids": [
+      "T001"
+    ],
+    "node_refs": [
+      "T001",
+      "F01",
+      "F02",
+      "B01",
+      "B02",
+      "B03",
+      "M001",
+      "M002",
+      "M003",
+      "M004",
+      "M005"
+    ],
+    "edge_refs": [
+      [
+        "T001",
+        "F01"
+      ],
+      [
+        "T001",
+        "F02"
+      ],
+      [
+        "F01",
+        "B01"
+      ],
+      [
+        "F01",
+        "B02"
+      ],
+      [
+        "F02",
+        "B03"
+      ],
+      [
+        "B01",
+        "M001"
+      ],
+      [
+        "B01",
+        "M002"
+      ],
+      [
+        "B02",
+        "M003"
+      ],
+      [
+        "B03",
+        "M004"
+      ],
+      [
+        "B03",
+        "M005"
+      ]
+    ],
+    "meters": [
+      "M001",
+      "M002",
+      "M003",
+      "M004",
+      "M005"
+    ],
+    "readings": [
+      {
+        "meter_id": "M001",
+        "voltage": 0.0,
+        "current": null,
+        "sampled_at": "2026-12-18T02:00:02Z",
+        "quality": "VALID",
+        "online": true
+      },
+      {
+        "meter_id": "M001",
+        "voltage": 0.0,
+        "current": null,
+        "sampled_at": "2026-12-18T02:00:10Z",
+        "quality": "VALID",
+        "online": true
+      },
+      {
+        "meter_id": "M002",
+        "voltage": 0.0,
+        "current": null,
+        "sampled_at": "2026-12-18T02:00:02Z",
+        "quality": "VALID",
+        "online": true
+      },
+      {
+        "meter_id": "M002",
+        "voltage": 0.0,
+        "current": null,
+        "sampled_at": "2026-12-18T02:00:10Z",
+        "quality": "VALID",
+        "online": true
+      },
+      {
+        "meter_id": "M003",
+        "voltage": 0.0,
+        "current": null,
+        "sampled_at": "2026-12-18T02:00:02Z",
+        "quality": "VALID",
+        "online": true
+      },
+      {
+        "meter_id": "M003",
+        "voltage": 0.0,
+        "current": null,
+        "sampled_at": "2026-12-18T02:00:10Z",
+        "quality": "VALID",
+        "online": true
+      },
+      {
+        "meter_id": "M004",
+        "voltage": 221.0,
+        "current": null,
+        "sampled_at": "2026-12-18T02:00:02Z",
+        "quality": "VALID",
+        "online": true
+      },
+      {
+        "meter_id": "M004",
+        "voltage": 220.0,
+        "current": null,
+        "sampled_at": "2026-12-18T02:00:10Z",
+        "quality": "VALID",
+        "online": true
+      },
+      {
+        "meter_id": "M005",
+        "voltage": 219.0,
+        "current": null,
+        "sampled_at": "2026-12-18T02:00:02Z",
+        "quality": "VALID",
+        "online": true
+      },
+      {
+        "meter_id": "M005",
+        "voltage": 220.0,
+        "current": null,
+        "sampled_at": "2026-12-18T02:00:10Z",
+        "quality": "VALID",
+        "online": true
+      }
+    ],
+    "alarms": [
+      {
+        "alarm_id": "A001",
+        "type": "OUTAGE",
+        "occurred_at": "2026-12-18T02:00:00Z",
+        "cleared_at": null,
+        "source": "METER",
+        "meter_ids": [
+          "M001",
+          "M002",
+          "M003"
+        ]
+      }
+    ],
+    "devices": {
+      "F01": {
+        "open_closed": "CLOSED",
+        "quality": "VALID",
+        "sampled_at": "2026-12-18T02:00:10Z",
+        "ownership": "UTILITY",
+        "verified": true,
+        "owner_org": "ORG001",
+        "assigned_team": "TEAM007",
+        "version": "V001",
+        "standard_address": "T001台区F01分支箱",
+        "address_id": "ADDR001"
+      }
+    },
+    "risk": {
+      "important_user": null,
+      "complaint": false,
+      "plan_adjustment": false
+    },
+    "active_order_nodes": []
+  },
+  "policy": {
+    "tenant_id": "ORG001",
+    "policy_version": "DEMO-V001",
+    "effective_from": "2026-12-17T02:00:12Z",
+    "effective_to": "2027-01-17T02:00:12Z",
+    "clauses": [
+      {
+        "doc_id": "DEMO",
+        "clause_id": "D1",
+        "page": 1,
+        "text": "演示派单须核对产权、设备、责任班组、地址和有效证据。高风险需双人分工审核。",
+        "keywords": [],
+        "scope": "DISPATCH"
+      },
+      {
+        "doc_id": "DEMO",
+        "clause_id": "Q1",
+        "page": 2,
+        "text": "演示流程中，产权不明转人工核查，客户产权转客户服务。",
+        "keywords": [
+          "产权",
+          "表后"
+        ],
+        "scope": "QA"
+      },
+      {
+        "doc_id": "DEMO",
+        "clause_id": "Q2",
+        "page": 2,
+        "text": "演示流程中，重要用户、投诉标记、计划调整和批量导入都需要独立审核。",
+        "keywords": [
+          "审核",
+          "高风险",
+          "导入"
+        ],
+        "scope": "QA"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "MANUAL_REQUIRED",
+    "reason": "UNKNOWN_RISK",
+    "fault_type": "SUSPECTED_MULTI_USER_OUTAGE",
+    "suspected_node": "F01",
+    "affected_count": 3,
+    "risk_level": "UNKNOWN"
+  }
+}

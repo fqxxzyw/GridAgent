@@ -1,0 +1,2 @@
+﻿case_id,tenant_id,external_ref,area_id,device_id,fault_type,description
+import,ORG001,IMP001,T001,F01,OUTAGE,演示记录，请核查关联失压量测

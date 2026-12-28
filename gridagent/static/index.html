@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GridAgent · 配网主动研判控制台</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --bg-2: #0b111d;
+    --surface: rgba(17, 25, 39, 0.72);
+    --surface-strong: rgba(22, 32, 50, 0.86);
+    --border: rgba(190, 220, 255, 0.14);
+    --border-hi: rgba(125, 211, 252, 0.36);
+    --text: #eef4ff;
+    --muted: #93a6c2;
+    --dim: #667892;
+    --ice: #7dd3fc;
+    --blue: #38bdf8;
+    --ok: #5eead4;
+    --ok-bg: rgba(94, 234, 212, 0.12);
+    --warn: #fcd34d;
+    --warn-bg: rgba(252, 211, 77, 0.12);
+    --bad: #fda4af;
+    --bad-bg: rgba(253, 164, 175, 0.12);
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background:
+      radial-gradient(1200px 600px at 14% -8%, rgba(56, 189, 248, 0.16), transparent 60%),
+      radial-gradient(900px 500px at 88% 8%, rgba(99, 134, 255, 0.12), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg-2));
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea {
+    font: inherit; color: var(--text);
+  }
+  .shell {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  .sidebar {
+    position: sticky; top: 0; height: 100vh;
+    padding: 22px 16px;
+    border-right: 1px solid var(--border);
+    background: rgba(8, 13, 22, 0.72);
+    backdrop-filter: blur(26px);
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .brand {
+    padding: 8px 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-title {
+    font-size: 18px; font-weight: 650; letter-spacing: 0.02em;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #e0f2fe, var(--blue));
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.75);
+  }
+  .brand-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav button {
+    all: unset; cursor: pointer;
+    padding: 10px 12px; border-radius: 12px;
+    color: var(--muted); font-size: 13.5px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 260ms var(--ease);
+    border: 1px solid transparent;
+  }
+  .nav button:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+  .nav button.active {
+    color: var(--text);
+    background: linear-gradient(135deg, rgba(125, 211, 252, 0.16), rgba(56, 189, 248, 0.06));
+    border-color: var(--border-hi);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .nav-badge {
+    font-size: 11px; padding: 1px 7px; border-radius: 999px;
+    background: rgba(125, 211, 252, 0.14); color: var(--ice);
+  }
+  .identity-box {
+    margin-top: auto;
+    padding: 14px; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .identity-label { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  .select, .input, .textarea {
+    width: 100%; padding: 9px 11px; border-radius: 10px;
+    background: rgba(8, 13, 22, 0.8);
+    border: 1px solid var(--border);
+    outline: none;
+    transition: border-color 220ms var(--ease), box-shadow 220ms var(--ease);
+  }
+  .select:focus, .input:focus, .textarea:focus {
+    border-color: var(--border-hi);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+  }
+  .textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; resize: vertical; }
+  .main { padding: 24px 28px 40px; max-width: 1440px; width: 100%; margin: 0 auto; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 14px; margin-bottom: 22px;
+  }
+  .page-title { font-size: 24px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+  .page-desc { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px; font-size: 12px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .pill.ok { color: var(--ok); background: var(--ok-bg); border-color: rgba(94, 234, 212, 0.3); }
+  .pill.warn { color: var(--warn); background: var(--warn-bg); border-color: rgba(252, 211, 77, 0.3); }
+  .pill.bad { color: var(--bad); background: var(--bad-bg); border-color: rgba(253, 164, 175, 0.3); }
+  .pill.info { color: var(--ice); background: rgba(125, 211, 252, 0.12); border-color: var(--border-hi); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    cursor: pointer; border-radius: 11px; padding: 9px 14px; font-size: 13px; font-weight: 500;
+    background: var(--surface-strong); border: 1px solid var(--border); color: var(--text);
+    transition: all 220ms var(--ease);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn:disabled { opacity:0.46; cursor:not-allowed; }
+  .task-facts { display:grid; grid-template-columns:auto 1fr; gap:7px 18px; margin-bottom:12px; }
+  .task-facts strong { color:var(--ice); overflow-wrap:anywhere; font-weight:500; }
+  #detail-body summary { cursor:pointer; }
+  .btn:hover { transform: translateY(-1px); border-color: var(--border-hi); background: rgba(30, 44, 68, 0.9); }
+  .btn:active { transform: translateY(0); }
+  .btn.primary {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.36));
+    border-color: rgba(125, 211, 252, 0.5);
+    color: #f0f9ff;
+  }
+  .btn.danger {
+    background: rgba(244, 63, 94, 0.14); border-color: rgba(253, 164, 175, 0.35); color: var(--bad);
+  }
+  .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(22px);
+    box-shadow: var(--shadow);
+    padding: 18px 20px;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 600; margin: 0 0 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .grid-kpi {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .kpi {
+    padding: 15px 16px; border-radius: 15px;
+    background: var(--surface); border: 1px solid var(--border);
+    transition: border-color 240ms var(--ease);
+  }
+  .kpi:hover { border-color: var(--border-hi); }
+  .kpi-val { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; margin-top: 4px; }
+  .kpi-lbl { font-size: 12px; color: var(--muted); }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .view { display: none; animation: fadeIn 280ms var(--ease); }
+  .view.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .scenario-card {
+    text-align: left; cursor: pointer;
+    padding: 14px 15px; border-radius: 14px;
+    background: rgba(12, 18, 30, 0.72); border: 1px solid var(--border);
+    transition: all 240ms var(--ease);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .scenario-card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+  .scenario-card.selected {
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.85));
+    border-color: var(--border-hi);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 10px; border-bottom: 1px solid rgba(190, 220, 255, 0.08); text-align: left; vertical-align: top; }
+  th { font-size: 11.5px; color: var(--dim); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  tr.clickable { cursor: pointer; transition: background 180ms var(--ease); }
+  tr.clickable:hover { background: rgba(125, 211, 252, 0.06); }
+  tr.selected-row { background: rgba(56, 189, 248, 0.12); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .pre {
+    background: rgba(6, 10, 18, 0.85); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; font-size: 12px; color: #dbeafe;
+    overflow: auto; max-height: 280px; white-space: pre-wrap; word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .empty { padding: 26px; text-align: center; color: var(--dim); font-size: 13px; }
+  .topo-wrap {
+    background: rgba(6, 10, 18, 0.72); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px; overflow: hidden;
+  }
+  .toast {
+    position: fixed; right: 24px; bottom: 24px; z-index: 99;
+    padding: 12px 16px; border-radius: 13px;
+    background: rgba(14, 22, 36, 0.94); border: 1px solid var(--border-hi);
+    box-shadow: var(--shadow); font-size: 13px; color: var(--text);
+    opacity: 0; transform: translateY(14px); pointer-events: none;
+    transition: all 260ms var(--ease); max-width: 420px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .timeline { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow: auto; }
+  .tl-item {
+    padding: 8px 11px; border-radius: 10px;
+    background: rgba(8, 13, 22, 0.75); border-left: 2px solid var(--blue);
+    font-size: 12px;
+  }
+  @media (max-width: 980px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title"><span class="brand-dot"></span>GridAgent</div>
+      <div class="brand-sub">配网停电主动研判 · 全流程模拟</div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="overview" class="active"><span>总览与拓扑</span><span class="nav-badge" id="nb-total">0</span></button>
+      <button data-view="workbench"><span>场景与研判发起</span></button>
+      <button data-view="tasks"><span>任务与人工审核</span><span class="nav-badge" id="nb-review">0</span></button>
+      <button data-view="orders"><span>工单与批量导入</span><span class="nav-badge" id="nb-orders">0</span></button>
+      <button data-view="faults"><span>故障注入与权限</span></button>
+      <button data-view="qa"><span>规程问答与模型</span></button>
+    </nav>
+    <div class="identity-box">
+      <div class="identity-label">当前操作身份</div>
+      <select id="actor-select" class="select">
+        <option value="U001">U001 · 发起 / 导入 / 查询</option>
+        <option value="U002">U002 · 独立审核 / 查询</option>
+        <option value="INGEST">INGEST · 自动告警接入</option>
+      </select>
+      <div class="toolbar">
+        <button class="btn sm" id="btn-refresh-token">签发新 JWT</button>
+        <span class="pill" id="token-ver">v-</span>
+      </div>
+      <div class="muted" id="llm-side-status" style="font-size:11.5px;">模型：检查中…</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title" id="page-title">总览与拓扑</h1>
+        <div class="page-desc" id="page-desc">读取任务、模拟工单与台区快照。所有派单仅用于本机演练。</div>
+      </div>
+      <div class="toolbar">
+        <span class="pill info" id="live-status">● 本地模拟模式</span>
+        <button class="btn" id="btn-sync">刷新状态</button>
+        <button class="btn primary" id="btn-step">推进 Worker</button>
+        <button class="btn danger" id="btn-reset">重置演练</button>
+      </div>
+    </div>
+
+    <section id="mysql-panel" class="card" style="margin-bottom:16px" hidden>
+      <div class="card-title"><span id="dataset-info">业务日回放</span><span class="pill info" id="area-clock"></span></div>
+      <div class="toolbar">
+        <select id="area-picker" class="select" aria-label="选择台区" style="flex:1;min-width:220px"></select>
+        <button id="area-open" class="btn">查看原始告警</button>
+        <button id="area-start" class="btn primary" disabled>开始研判</button>
+      </div>
+      <div id="area-info" class="muted" style="margin-top:10px" role="status"></div>
+    </section>
+    <!-- OVERVIEW -->
+    <section class="view active" id="view-overview">
+      <div class="grid-kpi" id="kpi-grid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span id="area-title">T001 台区拓扑与量测态势</span>
+            <span class="pill mono" id="topo-version">TOPO-</span>
+          </div>
+          <div class="topo-wrap">
+            <svg id="topo-svg" viewBox="0 0 680 310" width="100%" height="310"></svg>
+          </div>
+          <div id="meter-tools" hidden>
+            <div class="toolbar" style="margin-top:12px">
+              <select class="select" id="meter-picker" aria-label="选择户表" style="flex:1"></select>
+              <button id="meter-open" class="btn">查看 96 点量测</button>
+            </div>
+            <div id="meter-history" style="max-height:210px;overflow:auto" hidden></div>
+          </div>
+          <div class="toolbar" style="margin-top:12px;">
+            <span class="pill bad">● 失压 / 异常</span>
+            <span class="pill ok">● 正常 (200–240V)</span>
+            <span class="pill warn">● 开关断开 / 未验证</span>
+            <span class="pill">● 节点 / 户表</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">快捷闭环演练</div>
+          <div class="muted" style="margin-bottom:14px;">每一步都真实调用 <span class="mono">/api/v1/*</span> 与 <span class="mono">Runner</span> 推进任务并记录回执。</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn primary" id="quick-normal">1. 加载「正常停电」并提交研判</button>
+            <button class="btn" id="quick-highrisk">2. 加载「高风险人审」并提交研判</button>
+            <button class="btn" id="quick-step-all">3. 连续推进 Worker（最多 5 步）</button>
+            <button class="btn" id="quick-ff">4. 快进重试 / 租约计时器</button>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+          <div class="card-title" style="margin-bottom:8px;"><span>最近任务</span><button class="btn sm" data-goto="tasks">查看全部</button></div>
+          <div id="overview-recent-tasks"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKBENCH -->
+    <section class="view" id="view-workbench">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title"><span>全业务预设场景（一键写入 T001 快照与示例请求）</span><span class="muted">共 9 个分支</span></div>
+        <div class="grid-3" id="scenario-grid"></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">发起停电研判 / 自动告警</div>
+          <div class="form-row">
+            <div class="field">
+              <label>接口类型</label>
+              <select class="select" id="req-route">
+                <option value="outage">POST /api/v1/outage/tasks (人工)</option>
+                <option value="events">POST /api/v1/events (需 INGEST)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>event_id</label>
+              <input class="input mono" id="req-event-id" value="EVT001" />
+            </div>
+            <div class="field">
+              <label>alarm_type</label>
+              <select class="select" id="req-alarm-type">
+                <option value="OUTAGE">OUTAGE</option>
+                <option value="TRANSIENT">TRANSIENT</option>
+                <option value="VOLTAGE_ABNORMAL">VOLTAGE_ABNORMAL</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>meter_ids（逗号分隔）</label>
+              <input class="input mono" id="req-meters" value="M001,M002,M003" />
+            </div>
+            <div class="field">
+              <label>source_event_id（仅 /events）</label>
+              <input class="input mono" id="req-source-id" value="SRC-001" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:12px;">
+            <label>Idempotency-Key (16–128 字符)</label>
+            <div class="toolbar">
+              <input class="input mono" id="req-idem" style="flex:1;" />
+              <button class="btn sm" id="btn-gen-idem">随机生成</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="btn-submit-task">提交研判请求</button>
+            <button class="btn" id="btn-submit-concurrent">并发重复提交 ×6</button>
+            <button class="btn" id="btn-submit-conflict">同键异参测试 (409)</button>
+          </div>
+          <div class="pre" id="submit-output" style="margin-top:12px;max-height:180px;">等待提交…</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="snapshot-label">当前 T001 快照 JSON</span>
+            <div class="toolbar">
+              <button class="btn sm" id="btn-reload-snap">重新加载</button>
+              <button class="btn sm primary" id="btn-save-snap">校验并保存</button>
+            </div>
+          </div>
+          <textarea class="textarea" id="snapshot-editor" rows="16"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS & REVIEW -->
+    <section class="view" id="view-tasks">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>任务列表</span><span class="muted">点击行查看详情与时间线</span></div>
+          <div style="overflow:auto;">
+            <table>
+              <thead><tr><th>任务ID</th><th>事件</th><th>状态</th><th>原因</th><th>次数</th></tr></thead>
+              <tbody id="tasks-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span id="detail-title">任务详情</span>
+            <div class="toolbar">
+              <button class="btn sm" id="btn-task-sse">订阅 SSE</button>
+              <button class="btn sm" id="btn-task-summary">生成摘要</button>
+            </div>
+          </div>
+          <div id="detail-summary" class="pre" style="margin-bottom:10px;display:none;"></div>
+          <div id="detail-body" class="muted">请选择左侧任意任务。</div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <div class="card-title" style="margin-bottom:8px;"><span>人工审核（图外独立短事务）</span><span class="pill mono" id="review-draft-pill">无草稿</span></div>
+          <div class="form-row">
+            <div class="field">
+              <label>decision</label>
+              <select class="select" id="rev-decision">
+                <option value="APPROVE">APPROVE (批准派单)</option>
+                <option value="REJECT">REJECT (驳回)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>version</label>
+              <input class="input mono" id="rev-version" value="1" type="number" min="1" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label>审批意见</label>
+            <input class="input" id="rev-comment" value="已核对现场台账与失压证据，同意演示派单。" />
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="btn-submit-review">提交审核决定</button>
+            <span class="muted">提示：用 U001 审核自己提交的任务会触发 403</span>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <div class="card-title" style="margin-bottom:8px;"><span>事件时间线 (SSE / DB)</span></div>
+          <div class="timeline" id="detail-timeline"><div class="empty">暂无事件</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDERS & IMPORTS -->
+    <section class="view" id="view-orders">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>模拟工单回执</span></div>
+          <div class="toolbar" style="margin-bottom:12px;">
+            <input class="input mono" id="order-lookup-id" placeholder="输入回执号如 WO001" style="flex:1;" />
+            <button class="btn sm primary" id="btn-order-lookup">调用 GET /orders</button>
+          </div>
+          <div id="order-lookup-out" class="pre" style="margin-bottom:12px;display:none;"></div>
+          <table>
+            <thead><tr><th>回执号</th><th>状态</th><th>任务</th><th>事件</th><th>范围</th><th>查单次数</th></tr></thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>Excel 五列批量导入</span>
+            <a class="btn sm" href="/api/sim/examples/xlsx" download="工单导入示例.xlsx" style="text-decoration:none;">下载示例模板</a>
+          </div>
+          <div class="toolbar" style="margin-bottom:12px;">
+            <input type="file" id="xlsx-file" accept=".xlsx" class="input" style="flex:1;" />
+            <button class="btn primary" id="btn-upload-xlsx">上传并入队</button>
+          </div>
+          <div class="muted" style="margin-bottom:12px;">列顺序：external_ref, area_id, device_id, fault_type, description。导入单一律需独立审批。</div>
+          <table>
+            <thead><tr><th>批次</th><th>状态</th><th>错误</th><th>逐行结果</th></tr></thead>
+            <tbody id="batches-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAULTS & ACL -->
+    <section class="view" id="view-faults">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">故障注入与对账演练台</div>
+          <div class="field" style="margin-bottom:12px;">
+            <label>下次 Worker 执行故障模式</label>
+            <select class="select" id="fault-mode">
+              <option value="none">none · 正常模拟执行</option>
+              <option value="timeout_after_commit">timeout_after_commit · 建单成功但响应超时</option>
+              <option value="unknown">unknown · 建单超时且连续查单失败（3次转人工）</option>
+              <option value="reject">reject · 外部平台明确拒绝</option>
+              <option value="source_unavailable">source_unavailable · 数据源不可用</option>
+            </select>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="btn-fault-step">以该模式执行 1 步</button>
+            <button class="btn" id="btn-fault-ff">快进重试计时器</button>
+          </div>
+          <div class="pre" id="fault-output" style="margin-top:12px;">选择故障模式后点击执行。建议先提交一个 normal_auto 任务再注入故障。</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">演示用户与权限版本（撤权演练）</div>
+          <table>
+            <thead><tr><th>用户</th><th>状态</th><th>auth_version</th><th>操作</th></tr></thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+          <div class="muted" style="margin-top:12px;">
+            点击“吊销/恢复”会实时修改数据库 <span class="mono">status</span> 与 <span class="mono">auth_version</span>。持有旧 JWT 再次发起请求或审核会立即被 403 拦截。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QA & LLM -->
+    <section class="view" id="view-qa">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">只读规程问答（POST /api/v1/qa）</div>
+          <div class="toolbar" style="margin-bottom:10px;">
+            <button class="btn sm" data-qa="产权不明怎么办">产权不明怎么办</button>
+            <button class="btn sm" data-qa="哪些情况需要审核">哪些情况需要审核</button>
+            <button class="btn sm" data-qa="帮我派单">帮我派单 (触发 CLARIFY)</button>
+            <button class="btn sm" data-qa="今天天气如何">无关问题 (触发 ABSTAIN)</button>
+          </div>
+          <div class="toolbar" style="margin-bottom:12px;">
+            <input class="input" id="qa-query" placeholder="输入规程问题…" style="flex:1;" value="产权不明怎么办" />
+            <button class="btn primary" id="btn-qa-send">提问</button>
+          </div>
+          <div id="qa-result" class="pre" style="min-height:180px;">等待提问…</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>DeepSeek (dp) 云端模型配置</span><span class="pill" id="llm-pill">未配置</span></div>
+          <div class="muted" style="margin-bottom:12px;">
+            API Key <strong>默认留空</strong>，仅保存在服务内存中（不写盘、不回显）。留空时自动使用本地确定性规则/规程原文回退，绝不伪造模型调用。
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Base URL</label>
+              <input class="input mono" id="llm-base" readonly value="https://api.deepseek.com" />
+            </div>
+            <div class="field">
+              <label>Model</label>
+              <input class="input mono" id="llm-model" value="deepseek-chat" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:12px;">
+            <label>DEEPSEEK_API_KEY（留空则使用确定性回退）</label>
+            <input class="input mono" id="llm-key" type="password" placeholder="sk-...（先留空）" />
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="btn-llm-save">应用到内存</button>
+            <button class="btn" id="btn-llm-clear">清空 Key</button>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <div class="muted" style="font-size:12px;">
+            本地模型接口已在 <span class="mono">gridagent/llm.py</span> 中以注释形式完整预留（Ollama / vLLM OpenAI 兼容入口及 Transformers 进程内推理骨架），后续可随时切换。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/mysql-console.js"></script>
+<script>
+const state = {
+  actor: 'U001',
+  tokens: {},
+  tokenVers: {},
+  overview: null,
+  scenarios: [],
+  snapshot: null,
+  selectedScenario: 'normal_auto',
+  selectedTaskId: null,
+  selectedDraft: null,
+  sse: null,
+};
+
+const VIEW_META = {
+  overview: ['总览与拓扑', '读取任务、模拟工单与台区快照。所有派单仅用于本机演练。'],
+  workbench: ['场景与研判发起', '覆盖正常闭环、高风险人审、瞬时故障、低电压、反例阻断、产权不明、开关断开、数据过期与风控缺值。'],
+  tasks: ['任务与人工审核', '查看持久化状态、证据链、事件时间线，并验证图外短事务审核与自审/撤权拦截。'],
+  orders: ['工单与批量导入', '查询独立模拟工单库回执，上传 Excel 五列模板并逐行查看解析与建单状态。'],
+  faults: ['故障注入与权限', '演练建单超时、连续查单失败 3 次转人工、数据源不可用与 JWT 权限版本撤权。'],
+  qa: ['规程问答与模型', '只读规程引用问答（默认确定性回退），支持按需填入 DeepSeek API Key 增强润色。'],
+};
+
+const $ = (id) => document.getElementById(id);
+const toast = (msg) => {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+};
+const randIdem = () => 'ui-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+const statusPill = (s) => {
+  if (!s) return '<span class="pill">-</span>';
+  if (['COMPLETED', 'CONFIRMED', 'ANSWERED', 'ACTIVE', 'PARSED'].includes(s)) return `<span class="pill ok">${s}</span>`;
+  if (['WAITING_REVIEW', 'QUEUED', 'RUNNING', 'DISPATCH_UNKNOWN', 'PENDING', 'CLARIFY'].includes(s)) return `<span class="pill warn">${s}</span>`;
+  if (['MANUAL_REQUIRED', 'REJECTED', 'FAILED', 'REVOKED', 'ABSTAIN'].includes(s)) return `<span class="pill bad">${s}</span>`;
+  return `<span class="pill">${s}</span>`;
+};
+
+async function api(url, opts = {}) {
+  if (url.startsWith('/api/sim/') && opts.method && opts.method !== 'GET') {
+    opts.headers = { ...opts.headers, 'X-GridAgent-Simulation': '1' };
+  }
+  let res;
+  try { res = await fetch(url, opts); }
+  catch { toast('服务连接中断，请刷新核对任务状态'); return {ok:false,status:0,body:{code:'NETWORK_ERROR'}}; }
+  if (res.status === 503) toast('存储暂不可用，请恢复连接后刷新核对任务状态');
+  const ct = res.headers.get('content-type') || '';
+  const body = ct.includes('application/json') ? await res.json() : await res.text();
+  return { ok: res.ok, status: res.status, body };
+}
+
+async function ensureToken(userId = state.actor, force = false) {
+  if (!force && state.tokens[userId]) return state.tokens[userId];
+  const r = await api('/api/sim/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: userId, use_current_version: true }),
+  });
+  if (r.ok) {
+    state.tokens[userId] = r.body.token;
+    state.tokenVers[userId] = r.body.auth_version;
+    if (userId === state.actor) $('token-ver').textContent = `v${r.body.auth_version}`;
+  }
+  return state.tokens[userId];
+}
+
+async function v1(path, opts = {}) {
+  const tok = await ensureToken(state.actor);
+  const headers = { Authorization: `Bearer ${tok}`, ...(opts.headers || {}) };
+  const r = await api('/api/v1' + path, { ...opts, headers });
+  if (r.status===401) {
+    delete state.tokens[state.actor];
+    toast('令牌已过期，请重新签发并核对任务状态');
+  }
+  return r;
+}
+
+function switchView(name) {
+  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+  const [title, desc] = VIEW_META[name] || ['', ''];
+  $('page-title').textContent = title;
+  $('page-desc').textContent = desc;
+}
+
+document.querySelectorAll('#nav button').forEach((b) => b.onclick = () => switchView(b.dataset.view));
+document.querySelectorAll('[data-goto]').forEach((b) => b.onclick = () => switchView(b.dataset.goto));
+
+$('actor-select').onchange = async (e) => {
+  state.stream?.abort();
+  state.actor = e.target.value;
+  await ensureToken(state.actor, false);
+  $('token-ver').textContent = `v${state.tokenVers[state.actor] || '-'}`;
+  if (state.mysql) await loadDirectory();
+  if (state.selectedTaskId) await loadTaskDetail(state.selectedTaskId);
+  toast(`已切换身份为 ${state.actor}`);
+};
+$('btn-refresh-token').onclick = async () => {
+  await ensureToken(state.actor, true);
+  toast(`已为 ${state.actor} 签发最新 JWT (v${state.tokenVers[state.actor]})`);
+};
+$('btn-gen-idem').onclick = () => { $('req-idem').value = randIdem(); };
+
+function renderTopo() {
+  const svg = $('topo-svg');
+  const snap = state.snapshot;
+  if (!snap) { svg.innerHTML = ''; return; }
+  $('topo-version').textContent = snap.topology_version || 'TOPO-';
+  const pos = state.mysql ? focusTree(snap) : {
+    T001: [340, 36], F01: [220, 108], F02: [480, 108],
+    B01: [130, 188], B02: [290, 188], B03: [480, 188],
+    M001: [70, 266], M002: [180, 266], M003: [290, 266], M004: [430, 266], M005: [540, 266],
+  };
+  const meterLatest = {};
+  (snap.readings || []).forEach((r) => {
+    if (!meterLatest[r.meter_id] || r.sampled_at > meterLatest[r.meter_id].sampled_at) meterLatest[r.meter_id] = r;
+  });
+  let edges = '';
+  (snap.edge_refs || []).forEach(([a, b]) => {
+    if (pos[a] && pos[b]) {
+      edges += `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="rgba(148,185,225,0.28)" stroke-width="2" />`;
+    }
+  });
+  let nodes = '';
+  (snap.node_refs || []).forEach((id) => {
+    const p = pos[id]; if (!p) return;
+    let fill = 'rgba(18,28,44,0.95)', stroke = 'rgba(148,185,225,0.45)', sub = '';
+    if (meterLatest[id]) {
+      const v = meterLatest[id].voltage;
+      sub = `${v}V`;
+      if (!meterLatest[id].online || meterLatest[id].quality !== 'VALID' || v == null) { sub = '缺测 / 无效'; stroke = '#fcd34d'; }
+      else if (v < 200 || v > 240) { fill = 'rgba(244,63,94,0.2)'; stroke = '#fda4af'; }
+      else { fill = 'rgba(45,212,191,0.18)'; stroke = '#5eead4'; }
+    } else if (snap.devices && snap.devices[id]) {
+      const d = snap.devices[id];
+      sub = `${d.open_closed} · ${d.ownership}`;
+      if (d.open_closed !== 'CLOSED' || d.ownership !== 'UTILITY' || !d.verified) {
+        fill = 'rgba(252,211,77,0.18)'; stroke = '#fcd34d';
+      } else {
+        fill = 'rgba(56,189,248,0.22)'; stroke = '#7dd3fc';
+      }
+    }
+    const w = state.mysql ? 116 : (id.startsWith('F') ? 102 : 76);
+    nodes += `<g>
+      <rect x="${p[0]-w/2}" y="${p[1]-19}" width="${w}" height="38" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+      <text x="${p[0]}" y="${p[1]-1}" text-anchor="middle" fill="#eef4ff" font-size="12" font-weight="600">${id}</text>
+      ${sub ? `<text x="${p[0]}" y="${p[1]+13}" text-anchor="middle" fill="#b6c8e2" font-size="9.5">${sub}</text>` : ''}
+    </g>`;
+  });
+  svg.innerHTML = edges + nodes;
+}
+
+function renderLLM(llm) {
+  if (!llm) return;
+  const active = llm.mode === 'cloud_deepseek';
+  $('llm-side-status').textContent = active ? `模型：DeepSeek (${llm.model})` : `模型：确定性回退（未配 Key）`;
+  $('llm-pill').textContent = active ? `已启用 · ${llm.model}` : '未配置 Key · 确定性回退';
+  $('llm-pill').className = 'pill ' + (active ? 'ok' : 'warn');
+  $('llm-base').value = llm.base_url || 'https://api.deepseek.com';
+  $('llm-model').value = llm.model || 'deepseek-chat';
+}
+
+function renderOverview(data) {
+  const c = data.counts;
+  $('nb-total').textContent = c.total_tasks;
+  $('nb-review').textContent = c.waiting_review;
+  $('nb-orders').textContent = c.confirmed_orders;
+  $('kpi-grid').innerHTML = [
+    ['总任务数', c.total_tasks],
+    ['排队中', c.queued],
+    ['待人工审核', c.waiting_review],
+    ['回执未知', c.dispatch_unknown],
+    ['需人工介入', c.manual_required],
+    ['已确认模拟工单', c.confirmed_orders],
+  ].map(([l, v]) => `<div class="kpi"><div class="kpi-lbl">${l}</div><div class="kpi-val">${v}</div></div>`).join('');
+
+  const recent = data.tasks.slice(0, 5);
+  $('overview-recent-tasks').innerHTML = recent.length
+    ? recent.map((t) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(190,220,255,0.06);">
+        <div><span class="mono">${t.task_id}</span> <span class="muted">· ${t.event_id}</span></div>
+        ${statusPill(t.status)}
+      </div>`).join('')
+    : '<div class="empty">暂无任务，点击上方按钮开始演练</div>';
+
+  $('tasks-tbody').innerHTML = data.tasks.length
+    ? data.tasks.map((t) => `<tr class="clickable ${state.selectedTaskId===t.task_id?'selected-row':''}" data-tid="${t.task_id}">
+        <td class="mono">${t.task_id}</td>
+        <td class="mono">${t.event_id}</td>
+        <td>${statusPill(t.status)}</td>
+        <td class="mono muted">${t.reason || '-'}</td>
+        <td>${t.attempts}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" class="empty">暂无任务</td></tr>';
+  document.querySelectorAll('#tasks-tbody tr[data-tid]').forEach((tr) => {
+    tr.onclick = () => selectTask(tr.dataset.tid);
+  });
+
+  $('orders-tbody').innerHTML = data.orders.length
+    ? data.orders.map((o) => `<tr>
+        <td class="mono">${o.external_order_id || '-'}</td>
+        <td>${statusPill(o.status)}</td>
+        <td class="mono">${o.task_id}</td>
+        <td class="mono">${o.event_id}</td>
+        <td class="mono">${o.dispatch_scope}</td>
+        <td>${o.checks}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="empty">模拟工单库为空</td></tr>';
+
+  $('batches-tbody').innerHTML = data.batches.length
+    ? data.batches.map((b) => `<tr>
+        <td class="mono">${b.batch_id}</td>
+        <td>${statusPill(b.status)}</td>
+        <td class="mono muted">${b.error || '-'}</td>
+        <td class="mono" style="font-size:11px;">${(b.rows || []).map((r) => `#${r.row_number}:${r.task_id||r.error}(${r.status||'-'})`).join('<br/>') || '-'}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="4" class="empty">暂无导入批次</td></tr>';
+
+  $('users-tbody').innerHTML = data.users.map((u) => `<tr>
+    <td class="mono">${u.user_id}</td>
+    <td>${statusPill(u.status)}</td>
+    <td class="mono">v${u.auth_version}</td>
+    <td><button class="btn sm" data-toggle="${u.user_id}">${u.status==='ACTIVE'?'吊销':'恢复'}</button></td>
+  </tr>`).join('');
+  document.querySelectorAll('[data-toggle]').forEach((b) => {
+    b.onclick = async () => {
+      const r = await api(`/api/sim/users/${b.dataset.toggle}/toggle`, { method: 'POST' });
+      if (r.ok) toast(`${r.body.user_id} 已切换为 ${r.body.status} (v${r.body.auth_version})`);
+      await syncAll();
+    };
+  });
+  renderLLM(data.llm);
+}
+
+function renderScenarios() {
+  $('scenario-grid').innerHTML = state.scenarios.map((s) => `
+    <button class="scenario-card ${state.selectedScenario===s.id?'selected':''}" data-sid="${s.id}">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:13.5px;">${s.title}</strong>
+        <span class="pill info" style="font-size:11px;">${s.badge}</span>
+      </div>
+      <div class="muted" style="font-size:12px;">${s.description}</div>
+      <div class="mono" style="font-size:11px;color:var(--ice);">预期：${s.expected}</div>
+    </button>`).join('');
+  document.querySelectorAll('[data-sid]').forEach((btn) => {
+    btn.onclick = () => applyScenario(btn.dataset.sid);
+  });
+}
+
+async function applyScenario(id) {
+  const r = await api(`/api/sim/scenarios/${id}/apply`, { method: 'POST' });
+  if (!r.ok) return toast(`场景加载失败：${JSON.stringify(r.body)}`);
+  state.selectedScenario = id;
+  state.snapshot = r.body.snapshot;
+  const req = r.body.request;
+  $('req-event-id').value = req.event_id;
+  $('req-alarm-type').value = req.alarm_type;
+  $('req-meters').value = (req.meter_ids || []).join(',');
+  $('req-idem').value = randIdem();
+  $('snapshot-editor').value = JSON.stringify(r.body.snapshot, null, 2);
+  renderScenarios();
+  renderTopo();
+  toast(`已应用预设场景：${id}`);
+}
+
+async function loadSnapshot() {
+  if (state.mysql) return loadArea($('area-picker').value);
+  const r = await api('/api/sim/snapshot');
+  if (r.ok) {
+    state.snapshot = r.body.snapshot;
+    $('snapshot-editor').value = JSON.stringify(r.body.snapshot, null, 2);
+    renderTopo();
+  }
+}
+
+async function syncAll() {
+  const r = await api('/api/sim/overview');
+  if (r.ok) {
+    state.overview = r.body;
+    renderOverview(r.body);
+    if (state.mysql) await loadDirectory();
+    if (state.selectedTaskId) await loadTaskDetail(state.selectedTaskId);
+  }
+}
+
+async function selectTask(taskId) {
+  state.stream?.abort();
+  state.selectedDraft = null;
+  state.selectedTaskId = taskId;
+  if (state.mysql) {
+    $('btn-submit-review').disabled = true;
+    $('rev-comment').value = '';
+    const task = state.overview?.tasks.find(t => t.task_id===taskId);
+    if (task && state.snapshot?.area_id !== task.area_id) await loadArea(task.area_id);
+    if (state.selectedTaskId !== taskId) return;
+  }
+  $('detail-summary').style.display = 'none';
+  if (state.overview) renderOverview(state.overview);
+  await loadTaskDetail(taskId);
+}
+
+async function loadTaskDetail(taskId) {
+  $('detail-title').textContent = `任务详情 · ${taskId}`;
+  const r = await v1(`/tasks/${taskId}`);
+  if (state.selectedTaskId !== taskId) return;
+  if (!r.ok) {
+    if (state.mysql) $('btn-submit-review').disabled = true;
+    state.selectedDraft = null;
+    $('detail-body').textContent = '读取失败 ' + r.status;
+    $('detail-timeline').replaceChildren();
+    return;
+  }
+  const d = r.body;
+  if (state.mysql) $('btn-submit-review').disabled = d.status!=='WAITING_REVIEW' || state.actor!=='U002';
+  state.selectedDraft = d.draft || null;
+  if (d.draft) {
+    $('review-draft-pill').textContent = `${d.draft.draft_id} v${d.draft.version}`;
+    $('rev-version').value = d.draft.version;
+  } else {
+    $('review-draft-pill').textContent = '无草稿';
+  }
+  const detail = document.createElement('div');
+  detail.className = 'pre';
+  detail.textContent = JSON.stringify(d, null, 2);
+  $('detail-body').replaceChildren(state.mysql ? taskFacts(d,detail) : detail);
+  const ev = d.events || [];
+  if (ev.length && !state.stream) {
+    $('detail-timeline').innerHTML = ev.map((e) => `<div class="tl-item"><span class="mono" style="color:var(--ice);">#${e.seq} ${e.event_type}</span><div class="muted">${e.payload || ''}</div></div>`).join('');
+  }
+}
+
+$('btn-task-sse').onclick = async () => {
+  if (!state.selectedTaskId) return toast('请先选择一个任务');
+  const tok = await ensureToken(state.actor);
+  state.stream?.abort();
+  const ctrl = new AbortController();
+  state.stream = ctrl;
+  $('detail-timeline').innerHTML = '<div class="tl-item">已发起 SSE 连接…</div>';
+  try {
+    const res = await fetch(`/api/v1/tasks/${state.selectedTaskId}/events`, {
+      headers: { Authorization: `Bearer ${tok}` }, signal: ctrl.signal,
+    });
+    if (!res.ok) return toast(`SSE 失败：${res.status}`);
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const blocks = buf.split('\n\n');
+      buf = blocks.pop();
+      for (const b of blocks) {
+        if (!b.trim() || b.startsWith(':')) continue;
+        const lines = b.split('\n');
+        const id = (lines.find((l) => l.startsWith('id:')) || '').replace('id:', '').trim();
+        const ev = (lines.find((l) => l.startsWith('event:')) || '').replace('event:', '').trim();
+        const data = (lines.find((l) => l.startsWith('data:')) || '').replace('data:', '').trim();
+        $('detail-timeline').insertAdjacentHTML('beforeend', `<div class="tl-item"><span class="mono" style="color:var(--ok);">SSE #${id} ${ev}</span><div class="muted">${data}</div></div>`);
+      }
+    }
+    toast('SSE 流已结束（任务进入终态或授权失效）');
+  } catch (e) { if (!ctrl.signal.aborted) toast('SSE 已断开'); }
+  finally { if (state.stream === ctrl) state.stream = null; }
+};
+
+$('btn-task-summary').onclick = async () => {
+  if (!state.selectedTaskId) return toast('请先选择一个任务');
+  const r = await api(`/api/sim/tasks/${state.selectedTaskId}/summary`, { method: 'POST' });
+  $('detail-summary').style.display = 'block';
+  $('detail-summary').textContent = r.ok
+    ? `${r.body.summary}\n\n[llm_used=${r.body.llm_used} | reason=${r.body.llm_reason || 'none'}]`
+    : JSON.stringify(r.body, null, 2);
+};
+
+$('btn-submit-review').onclick = async () => {
+  if (!state.selectedDraft) return toast('当前任务没有可审核草稿');
+  if (state.mysql && !$('rev-comment').value.trim()) return toast('请填写核对结果或驳回依据');
+  if (state.mysql) $('btn-submit-review').disabled = true;
+  const r = await v1(`/drafts/${state.selectedDraft.draft_id}/review`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      version: Number($('rev-version').value),
+      decision: $('rev-decision').value,
+      comment: $('rev-comment').value,
+    }),
+  });
+  toast(r.ok ? `审核已提交：${r.body.status}` : `审核被拦截 (${r.status}): ${JSON.stringify(r.body)}`);
+  await syncAll();
+};
+
+function buildPayload() {
+  const base = {
+    event_id: $('req-event-id').value.trim(),
+    area_id: state.snapshot?.area_id || 'T001',
+    meter_ids: $('req-meters').value.split(',').map((s) => s.trim()).filter(Boolean),
+    alarm_type: $('req-alarm-type').value,
+    alarm_time: state.request?.alarm_time || state.snapshot?.alarms?.[0]?.occurred_at || new Date(Date.now() - 10000).toISOString(),
+  };
+  if ($('req-route').value === 'events') base.source_event_id = $('req-source-id').value.trim();
+  return base;
+}
+
+async function submitCurrent(idemOverride = null, payloadOverride = null) {
+  const path = $('req-route').value === 'events' ? '/events' : '/outage/tasks';
+  const r = await v1(path, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': idemOverride || $('req-idem').value.trim() || randIdem(),
+    },
+    body: JSON.stringify(payloadOverride || buildPayload()),
+  });
+  $('submit-output').textContent = `HTTP ${r.status}\n` + JSON.stringify(r.body, null, 2);
+  if (r.ok && r.body.task_id) {
+    state.selectedTaskId = r.body.task_id;
+    toast(`已受理：${r.body.task_id}`);
+  } else {
+    toast(`返回 HTTP ${r.status}: ${r.body.code || ''}`);
+  }
+  await syncAll();
+  return r;
+}
+
+$('btn-submit-task').onclick = () => submitCurrent();
+$('btn-submit-concurrent').onclick = async () => {
+  const idem = $('req-idem').value.trim() || randIdem();
+  $('req-idem').value = idem;
+  const payload = buildPayload();
+  const res = await Promise.all(Array.from({ length: 6 }, () => submitCurrent(idem, payload)));
+  $('submit-output').textContent = '并发 6 次相同幂等键结果：\n' + res.map((x, i) => `#${i+1} HTTP ${x.status} ${JSON.stringify(x.body)}`).join('\n');
+};
+$('btn-submit-conflict').onclick = async () => {
+  const idem = randIdem();
+  const p1 = buildPayload();
+  const p2 = { ...p1, alarm_type: p1.alarm_type === 'OUTAGE' ? 'TRANSIENT' : 'OUTAGE' };
+  const r1 = await submitCurrent(idem, p1);
+  const r2 = await submitCurrent(idem, p2);
+  $('submit-output').textContent = `第1次: HTTP ${r1.status} ${JSON.stringify(r1.body)}\n第2次(同键异参): HTTP ${r2.status} ${JSON.stringify(r2.body)}`;
+};
+
+$('btn-reload-snap').onclick = loadSnapshot;
+$('btn-save-snap').onclick = async () => {
+  try {
+    const parsed = JSON.parse($('snapshot-editor').value);
+    const r = await api('/api/sim/snapshot', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parsed),
+    });
+    if (r.ok) { state.snapshot = parsed; renderTopo(); toast('快照已校验并保存'); }
+    else toast(`校验失败 (${r.status}): ${JSON.stringify(r.body)}`);
+  } catch (e) { toast('JSON 解析失败：' + e.message); }
+};
+
+$('btn-sync').onclick = syncAll;
+$('btn-step').onclick = async () => {
+  const r = await api('/api/sim/worker/step', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fault_mode: 'none', max_steps: 1 }),
+  });
+  toast(r.ok ? `已推进：task=${r.body.tasks_processed}, import=${r.body.imports_processed}` : '推进失败');
+  await syncAll();
+};
+$('btn-reset').onclick = async () => {
+  if (!window.confirm('将清空当前演练中的任务、审核和模拟工单，是否继续？')) return;
+  const response = await api('/api/sim/reset', { method: 'POST' });
+  if (!response.ok) return toast('重置失败，请等待当前演练结束后重试');
+  state.stream?.abort();
+  state.tokens = {}; state.selectedTaskId = null; state.selectedDraft = null;
+  await ensureToken(state.actor, true);
+  await loadSnapshot();
+  await syncAll();
+  toast('演练环境已重置');
+};
+
+$('quick-normal').onclick = async () => { await applyScenario('normal_auto'); await submitCurrent(); };
+$('quick-highrisk').onclick = async () => { await applyScenario('high_risk_review'); await submitCurrent(); };
+$('quick-step-all').onclick = async () => {
+  const r = await api('/api/sim/worker/step', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fault_mode: 'none', max_steps: 5 }),
+  });
+  toast(r.ok ? `已执行：task=${r.body.tasks_processed}, import=${r.body.imports_processed}` : '推进失败，请刷新核对状态');
+  await syncAll();
+};
+$('quick-ff').onclick = async () => {
+  const result = await api('/api/sim/worker/fast-forward', { method: 'POST' });
+  toast(result.ok ? '已快进待执行任务与回执查询' : '未确认快进结果，请刷新');
+};
+
+$('btn-fault-step').onclick = async () => {
+  const mode = $('fault-mode').value;
+  const r = await api('/api/sim/worker/step', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fault_mode: mode, max_steps: 1 }),
+  });
+  $('fault-output').textContent = JSON.stringify(r.body, null, 2);
+  await syncAll();
+};
+$('btn-fault-ff').onclick = async () => {
+  const r = await api('/api/sim/worker/fast-forward', { method: 'POST' });
+  $('fault-output').textContent = JSON.stringify(r.body, null, 2);
+  toast('计时器已快进');
+};
+
+$('btn-order-lookup').onclick = async () => {
+  const id = $('order-lookup-id').value.trim();
+  if (!id) return toast('请输入回执号');
+  const r = await v1(`/orders/${id}`);
+  $('order-lookup-out').style.display = 'block';
+  $('order-lookup-out').textContent = `HTTP ${r.status}\n` + JSON.stringify(r.body, null, 2);
+};
+
+$('btn-upload-xlsx').onclick = async () => {
+  const file = $('xlsx-file').files[0];
+  if (!file) return toast('请先选择 .xlsx 文件');
+  const fd = new FormData();
+  fd.append('file', file);
+  const r = await v1('/imports', { method: 'POST', body: fd });
+  toast(r.ok ? `已入队批次：${r.body.batch_id}` : `上传失败 (${r.status}): ${JSON.stringify(r.body)}`);
+  await syncAll();
+};
+
+document.querySelectorAll('[data-qa]').forEach((b) => {
+  b.onclick = () => { $('qa-query').value = b.dataset.qa; $('btn-qa-send').click(); };
+});
+$('btn-qa-send').onclick = async () => {
+  const r = await v1('/qa', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: $('qa-query').value.trim(), conversation_id: 'UI' }),
+  });
+  $('qa-result').textContent = `HTTP ${r.status}\n` + JSON.stringify(r.body, null, 2);
+};
+
+$('btn-llm-save').onclick = async () => {
+  const r = await api('/api/sim/llm/config', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      base_url: $('llm-base').value.trim(),
+      model: $('llm-model').value.trim(),
+      api_key: $('llm-key').value.trim() || '',
+      enabled: true,
+    }),
+  });
+  if (r.ok) { renderLLM(r.body); toast('模型配置已更新到内存'); }
+};
+$('btn-llm-clear').onclick = async () => {
+  $('llm-key').value = '';
+  const r = await api('/api/sim/llm/config', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ api_key: '' }),
+  });
+  if (r.ok) { renderLLM(r.body); toast('已清空 API Key，恢复确定性回退'); }
+};
+
+(async function init() {
+  $('req-idem').value = randIdem();
+  const boot = await api('/api/sim/bootstrap');
+  if (!boot.ok) return toast('服务暂不可用，请检查数据库后刷新页面');
+  if (boot.ok) {
+    state.mysql=boot.body.backend==='mysql';
+    state.scenarios = boot.body.scenarios || [];
+    renderScenarios();
+    renderLLM(boot.body.llm);
+  }
+  await ensureToken(state.actor, true);
+  if (state.mysql) await initMySQL();
+  await loadSnapshot();
+  await syncAll();
+})();
+</script>
+</body>
+</html>

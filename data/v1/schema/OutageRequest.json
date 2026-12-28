@@ -1,0 +1,57 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Event Id",
+      "type": "string",
+      "description": "业务事件号，跨修订保持稳定"
+    },
+    "area_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Area Id",
+      "type": "string",
+      "description": "台区编码，必须在当前租户的授权范围内"
+    },
+    "meter_ids": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Meter Ids",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "目标户表号集合，不含重复项"
+    },
+    "alarm_type": {
+      "enum": [
+        "OUTAGE",
+        "TRANSIENT",
+        "VOLTAGE_ABNORMAL"
+      ],
+      "title": "Alarm Type",
+      "type": "string",
+      "description": "接入告警类型，与归因结果分开记录"
+    },
+    "alarm_time": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+      "title": "Alarm Time",
+      "type": "string",
+      "description": "来源告警发生时间，须含时区"
+    }
+  },
+  "required": [
+    "event_id",
+    "area_id",
+    "meter_ids",
+    "alarm_type",
+    "alarm_time"
+  ],
+  "title": "OutageRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "人工研判请求"
+}

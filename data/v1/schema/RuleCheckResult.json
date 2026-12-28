@@ -1,0 +1,73 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "enum": [
+        "PASS",
+        "REVISE",
+        "MANUAL"
+      ],
+      "title": "Decision",
+      "type": "string",
+      "description": "白盒核验结果，PASS 仍需落实风险审批要求"
+    },
+    "violations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Violations",
+      "type": "array",
+      "description": "核验不通过的原因码"
+    },
+    "requires_review": {
+      "title": "Requires Review",
+      "type": "boolean",
+      "description": "是否需独立人员审核"
+    },
+    "review_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Review Reason",
+      "description": "需要人审的具体标记"
+    },
+    "rule_references": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Rule References",
+      "type": "array",
+      "description": "规程引用，格式为文档号/条款号"
+    },
+    "checked_version": {
+      "minimum": 1,
+      "title": "Checked Version",
+      "type": "integer",
+      "description": "本次核验的草稿版本"
+    },
+    "policy_version": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Policy Version",
+      "type": "string",
+      "description": "规程版本号"
+    }
+  },
+  "required": [
+    "decision",
+    "violations",
+    "requires_review",
+    "review_reason",
+    "rule_references",
+    "checked_version",
+    "policy_version"
+  ],
+  "title": "RuleCheckResult",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "工单核验"
+}

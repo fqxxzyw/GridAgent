@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer",
+      "description": "本次批准或拒绝的草稿版本"
+    },
+    "decision": {
+      "enum": [
+        "APPROVE",
+        "REJECT"
+      ],
+      "title": "Decision",
+      "type": "string",
+      "description": "审核员对指定草稿版本的决定"
+    },
+    "comment": {
+      "maxLength": 1000,
+      "title": "Comment",
+      "type": "string",
+      "description": "审核意见"
+    }
+  },
+  "required": [
+    "version",
+    "decision",
+    "comment"
+  ],
+  "title": "ReviewRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "工单审核请求"
+}

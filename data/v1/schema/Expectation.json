@@ -1,0 +1,96 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "outcome": {
+      "enum": [
+        "READY",
+        "WAITING_REVIEW",
+        "MANUAL_REQUIRED",
+        "COMPLETED"
+      ],
+      "title": "Outcome",
+      "type": "string",
+      "description": "图的出口，READY 只代表可进入下一道派单检查"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reason",
+      "description": "停止或不派单的原因码，无原因填 null"
+    },
+    "fault_type": {
+      "anyOf": [
+        {
+          "enum": [
+            "SUSPECTED_MULTI_USER_OUTAGE",
+            "SUSPECTED_SINGLE_USER_OUTAGE",
+            "TRANSIENT_INTERRUPTION",
+            "COMMUNICATION_FAILURE",
+            "UNKNOWN"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Fault Type",
+      "description": "研判分类，不能作为现场确诊结论"
+    },
+    "suspected_node": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Suspected Node",
+      "description": "通过反证与产权核验的候选设备"
+    },
+    "affected_count": {
+      "minimum": 0,
+      "title": "Affected Count",
+      "type": "integer",
+      "description": "已确认异常户表数量，单位为户"
+    },
+    "risk_level": {
+      "anyOf": [
+        {
+          "enum": [
+            "LOW",
+            "HIGH",
+            "UNKNOWN"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Risk Level",
+      "description": "风险分级，UNKNOWN 不放行"
+    }
+  },
+  "required": [
+    "outcome",
+    "reason",
+    "fault_type",
+    "suspected_node",
+    "affected_count",
+    "risk_level"
+  ],
+  "title": "Expectation",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "预期研判结果"
+}

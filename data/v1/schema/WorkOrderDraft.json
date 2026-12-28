@@ -1,0 +1,120 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "draft_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Draft Id",
+      "type": "string",
+      "description": "工单草稿编号"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer",
+      "description": "从 1 开始的草稿版本"
+    },
+    "event_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Event Id",
+      "type": "string",
+      "description": "业务事件号，跨修订保持稳定"
+    },
+    "area_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Area Id",
+      "type": "string",
+      "description": "台区编码，必须在当前租户的授权范围内"
+    },
+    "fault_type": {
+      "enum": [
+        "SUSPECTED_SINGLE_USER_OUTAGE",
+        "SUSPECTED_MULTI_USER_OUTAGE"
+      ],
+      "title": "Fault Type",
+      "type": "string",
+      "description": "研判分类，不能作为现场确诊结论"
+    },
+    "suspected_node": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Suspected Node",
+      "type": "string",
+      "description": "通过反证与产权核验的候选设备"
+    },
+    "ownership": {
+      "enum": [
+        "UTILITY",
+        "CUSTOMER",
+        "UNKNOWN"
+      ],
+      "title": "Ownership",
+      "type": "string",
+      "description": "产权类别，不能根据设备名称推断"
+    },
+    "address": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Address",
+      "type": "string",
+      "description": "从设备标准地址复制的工单地址"
+    },
+    "affected_count": {
+      "minimum": 1,
+      "title": "Affected Count",
+      "type": "integer",
+      "description": "已确认异常户表数量，单位为户"
+    },
+    "assigned_team": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Assigned Team",
+      "type": "string",
+      "description": "责任班组号，来自设备档案"
+    },
+    "risk_level": {
+      "enum": [
+        "LOW",
+        "HIGH",
+        "UNKNOWN"
+      ],
+      "title": "Risk Level",
+      "type": "string",
+      "description": "风险分级，UNKNOWN 不放行"
+    },
+    "description": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Description",
+      "type": "string",
+      "description": "工单描述，不能覆盖权威资产字段"
+    },
+    "evidence_ids": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "证据引用，按租户与任务回查"
+    }
+  },
+  "required": [
+    "draft_id",
+    "version",
+    "event_id",
+    "area_id",
+    "fault_type",
+    "suspected_node",
+    "ownership",
+    "address",
+    "affected_count",
+    "assigned_team",
+    "risk_level",
+    "description",
+    "evidence_ids"
+  ],
+  "title": "WorkOrderDraft",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "工单草稿"
+}

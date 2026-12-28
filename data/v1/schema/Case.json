@@ -1,0 +1,811 @@
+{
+  "$defs": {
+    "Alarm": {
+      "additionalProperties": false,
+      "properties": {
+        "alarm_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Alarm Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "OUTAGE",
+            "RECOVERY",
+            "COMMUNICATION_FAILURE",
+            "OVERCURRENT",
+            "LEAKAGE"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "occurred_at": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "title": "Occurred At",
+          "type": "string"
+        },
+        "cleared_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cleared At"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "meter_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "maxItems": 50000,
+          "minItems": 1,
+          "title": "Meter Ids",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "alarm_id",
+        "type",
+        "occurred_at",
+        "source",
+        "meter_ids"
+      ],
+      "title": "Alarm",
+      "type": "object"
+    },
+    "Clause": {
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "clause_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Clause Id",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "scope": {
+          "enum": [
+            "DISPATCH",
+            "QA"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "doc_id",
+        "clause_id",
+        "page",
+        "text",
+        "keywords",
+        "scope"
+      ],
+      "title": "Clause",
+      "type": "object"
+    },
+    "Device": {
+      "additionalProperties": false,
+      "properties": {
+        "open_closed": {
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "UNKNOWN"
+          ],
+          "title": "Open Closed",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "VALID",
+            "INVALID"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "sampled_at": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "title": "Sampled At",
+          "type": "string"
+        },
+        "ownership": {
+          "enum": [
+            "UTILITY",
+            "CUSTOMER",
+            "UNKNOWN"
+          ],
+          "title": "Ownership",
+          "type": "string"
+        },
+        "verified": {
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "owner_org": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Owner Org"
+        },
+        "assigned_team": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Assigned Team"
+        },
+        "version": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Version",
+          "type": "string"
+        },
+        "standard_address": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Standard Address"
+        },
+        "address_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Address Id"
+        }
+      },
+      "required": [
+        "open_closed",
+        "quality",
+        "sampled_at",
+        "ownership",
+        "verified",
+        "owner_org",
+        "assigned_team",
+        "version",
+        "standard_address",
+        "address_id"
+      ],
+      "title": "Device",
+      "type": "object"
+    },
+    "EventRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "area_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Area Id",
+          "type": "string"
+        },
+        "meter_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "maxItems": 500,
+          "minItems": 1,
+          "title": "Meter Ids",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "alarm_type": {
+          "enum": [
+            "OUTAGE",
+            "TRANSIENT",
+            "VOLTAGE_ABNORMAL"
+          ],
+          "title": "Alarm Type",
+          "type": "string"
+        },
+        "alarm_time": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "title": "Alarm Time",
+          "type": "string"
+        },
+        "source_event_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Source Event Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "area_id",
+        "meter_ids",
+        "alarm_type",
+        "alarm_time",
+        "source_event_id"
+      ],
+      "title": "EventRequest",
+      "type": "object"
+    },
+    "Expectation": {
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": [
+            "READY",
+            "WAITING_REVIEW",
+            "MANUAL_REQUIRED",
+            "COMPLETED"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "fault_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "SUSPECTED_MULTI_USER_OUTAGE",
+                "SUSPECTED_SINGLE_USER_OUTAGE",
+                "TRANSIENT_INTERRUPTION",
+                "COMMUNICATION_FAILURE",
+                "UNKNOWN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fault Type"
+        },
+        "suspected_node": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Suspected Node"
+        },
+        "affected_count": {
+          "minimum": 0,
+          "title": "Affected Count",
+          "type": "integer"
+        },
+        "risk_level": {
+          "anyOf": [
+            {
+              "enum": [
+                "LOW",
+                "HIGH",
+                "UNKNOWN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Risk Level"
+        }
+      },
+      "required": [
+        "outcome",
+        "reason",
+        "fault_type",
+        "suspected_node",
+        "affected_count",
+        "risk_level"
+      ],
+      "title": "Expectation",
+      "type": "object"
+    },
+    "ImportFields": {
+      "additionalProperties": false,
+      "properties": {
+        "external_ref": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "External Ref",
+          "type": "string"
+        },
+        "area_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Area Id",
+          "type": "string"
+        },
+        "device_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "fault_type": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Fault Type",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "external_ref",
+        "area_id",
+        "device_id",
+        "fault_type",
+        "description"
+      ],
+      "title": "ImportFields",
+      "type": "object"
+    },
+    "OutageRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "area_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Area Id",
+          "type": "string"
+        },
+        "meter_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "maxItems": 500,
+          "minItems": 1,
+          "title": "Meter Ids",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "alarm_type": {
+          "enum": [
+            "OUTAGE",
+            "TRANSIENT",
+            "VOLTAGE_ABNORMAL"
+          ],
+          "title": "Alarm Type",
+          "type": "string"
+        },
+        "alarm_time": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "title": "Alarm Time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "area_id",
+        "meter_ids",
+        "alarm_type",
+        "alarm_time"
+      ],
+      "title": "OutageRequest",
+      "type": "object"
+    },
+    "Policy": {
+      "additionalProperties": false,
+      "properties": {
+        "tenant_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "policy_version": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "effective_from": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "title": "Effective From",
+          "type": "string"
+        },
+        "effective_to": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "title": "Effective To",
+          "type": "string"
+        },
+        "clauses": {
+          "items": {
+            "$ref": "#/$defs/Clause"
+          },
+          "title": "Clauses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "policy_version",
+        "effective_from",
+        "effective_to",
+        "clauses"
+      ],
+      "title": "Policy",
+      "type": "object"
+    },
+    "Reading": {
+      "additionalProperties": false,
+      "properties": {
+        "meter_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Meter Id",
+          "type": "string"
+        },
+        "voltage": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "电压，V。未知填 null，禁止补零。",
+          "title": "Voltage"
+        },
+        "current": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "电流，A。未采集填 null。",
+          "title": "Current"
+        },
+        "sampled_at": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "title": "Sampled At",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "VALID",
+            "INVALID",
+            "MISSING"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "online": {
+          "title": "Online",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "meter_id",
+        "voltage",
+        "current",
+        "sampled_at",
+        "quality",
+        "online"
+      ],
+      "title": "Reading",
+      "type": "object"
+    },
+    "RiskFlags": {
+      "additionalProperties": false,
+      "properties": {
+        "important_user": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Important User"
+        },
+        "complaint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Complaint"
+        },
+        "plan_adjustment": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Plan Adjustment"
+        }
+      },
+      "required": [
+        "important_user",
+        "complaint",
+        "plan_adjustment"
+      ],
+      "title": "RiskFlags",
+      "type": "object"
+    },
+    "Snapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "tenant_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "area_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Area Id",
+          "type": "string"
+        },
+        "topology_version": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Topology Version",
+          "type": "string"
+        },
+        "root_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Root Ids",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "node_refs": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "maxItems": 50000,
+          "minItems": 1,
+          "title": "Node Refs",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "edge_refs": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 50000,
+          "title": "Edge Refs",
+          "type": "array"
+        },
+        "meters": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "maxItems": 50000,
+          "minItems": 1,
+          "title": "Meters",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "readings": {
+          "items": {
+            "$ref": "#/$defs/Reading"
+          },
+          "title": "Readings",
+          "type": "array"
+        },
+        "alarms": {
+          "items": {
+            "$ref": "#/$defs/Alarm"
+          },
+          "title": "Alarms",
+          "type": "array"
+        },
+        "devices": {
+          "patternProperties": {
+            "^[A-Za-z0-9_-]{1,64}$": {
+              "$ref": "#/$defs/Device"
+            }
+          },
+          "title": "Devices",
+          "type": "object"
+        },
+        "risk": {
+          "$ref": "#/$defs/RiskFlags"
+        },
+        "active_order_nodes": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "title": "Active Order Nodes",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "tenant_id",
+        "area_id",
+        "topology_version",
+        "root_ids",
+        "node_refs",
+        "edge_refs",
+        "meters",
+        "readings",
+        "alarms",
+        "devices",
+        "risk",
+        "active_order_nodes"
+      ],
+      "title": "Snapshot",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string",
+      "description": "数据契约版本，与业务版本分别维护"
+    },
+    "case_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Case Id",
+      "type": "string",
+      "description": "数据包编号，批次内唯一"
+    },
+    "as_of": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+      "title": "As Of",
+      "type": "string",
+      "description": "回放基准时间"
+    },
+    "request": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EventRequest"
+        },
+        {
+          "$ref": "#/$defs/OutageRequest"
+        },
+        {
+          "$ref": "#/$defs/ImportFields"
+        }
+      ],
+      "title": "Request",
+      "description": "三种业务输入之一，不含身份授权"
+    },
+    "snapshot": {
+      "$ref": "#/$defs/Snapshot",
+      "description": "同一时点的台区数据"
+    },
+    "policy": {
+      "$ref": "#/$defs/Policy",
+      "description": "该租户的规程版本"
+    },
+    "expected": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Expectation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "人工给定的验收预期，省略时只运行校验与回放"
+    }
+  },
+  "required": [
+    "schema_version",
+    "case_id",
+    "as_of",
+    "request",
+    "snapshot",
+    "policy"
+  ],
+  "title": "Case",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "离线回放包"
+}

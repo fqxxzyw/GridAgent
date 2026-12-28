@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "important_user": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Important User",
+      "description": "是否涉及重要用户"
+    },
+    "complaint": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Complaint",
+      "description": "是否有投诉风险标记"
+    },
+    "plan_adjustment": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Plan Adjustment",
+      "description": "是否涉及计划调整"
+    }
+  },
+  "required": [
+    "important_user",
+    "complaint",
+    "plan_adjustment"
+  ],
+  "title": "RiskFlags",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "业务风险标记"
+}

@@ -1,0 +1,105 @@
+{
+  "$defs": {
+    "Clause": {
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "clause_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Clause Id",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "scope": {
+          "enum": [
+            "DISPATCH",
+            "QA"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "doc_id",
+        "clause_id",
+        "page",
+        "text",
+        "keywords",
+        "scope"
+      ],
+      "title": "Clause",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "tenant_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Tenant Id",
+      "type": "string",
+      "description": "供电单位编码，由可信身份或受控快照提供"
+    },
+    "policy_version": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Policy Version",
+      "type": "string",
+      "description": "规程版本号"
+    },
+    "effective_from": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+      "title": "Effective From",
+      "type": "string",
+      "description": "生效时刻，包含该时刻"
+    },
+    "effective_to": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+      "title": "Effective To",
+      "type": "string",
+      "description": "失效时刻，不含该时刻"
+    },
+    "clauses": {
+      "items": {
+        "$ref": "#/$defs/Clause"
+      },
+      "title": "Clauses",
+      "type": "array",
+      "description": "同版本的规程条款集合"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "policy_version",
+    "effective_from",
+    "effective_to",
+    "clauses"
+  ],
+  "title": "Policy",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "规程发布版本"
+}

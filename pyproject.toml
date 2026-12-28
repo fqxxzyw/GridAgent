@@ -1,0 +1,23 @@
+[project]
+name = "gridagent"
+version = "3.0.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+ "fastapi>=0.115,<1", "pydantic>=2.9,<3", "uvicorn>=0.32,<1",
+ "langgraph>=1,<2", "PyJWT[crypto]>=2.10,<3", "openpyxl>=3.1.5,<4",
+ "defusedxml>=0.7.1,<1", "python-multipart>=0.0.20,<1", "httpx>=0.28,<1"
+]
+[project.optional-dependencies]
+mysql = ["pymysql[rsa]>=1.1.2,<2", "python-dotenv>=1,<2"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","B","UP"]
+ignore = ["B008"]

@@ -1,0 +1,423 @@
+{
+  "$defs": {
+    "Alarm": {
+      "additionalProperties": false,
+      "properties": {
+        "alarm_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Alarm Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "OUTAGE",
+            "RECOVERY",
+            "COMMUNICATION_FAILURE",
+            "OVERCURRENT",
+            "LEAKAGE"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "occurred_at": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "title": "Occurred At",
+          "type": "string"
+        },
+        "cleared_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cleared At"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "meter_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "maxItems": 50000,
+          "minItems": 1,
+          "title": "Meter Ids",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "alarm_id",
+        "type",
+        "occurred_at",
+        "source",
+        "meter_ids"
+      ],
+      "title": "Alarm",
+      "type": "object"
+    },
+    "Device": {
+      "additionalProperties": false,
+      "properties": {
+        "open_closed": {
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "UNKNOWN"
+          ],
+          "title": "Open Closed",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "VALID",
+            "INVALID"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "sampled_at": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "title": "Sampled At",
+          "type": "string"
+        },
+        "ownership": {
+          "enum": [
+            "UTILITY",
+            "CUSTOMER",
+            "UNKNOWN"
+          ],
+          "title": "Ownership",
+          "type": "string"
+        },
+        "verified": {
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "owner_org": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Owner Org"
+        },
+        "assigned_team": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Assigned Team"
+        },
+        "version": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Version",
+          "type": "string"
+        },
+        "standard_address": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Standard Address"
+        },
+        "address_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Address Id"
+        }
+      },
+      "required": [
+        "open_closed",
+        "quality",
+        "sampled_at",
+        "ownership",
+        "verified",
+        "owner_org",
+        "assigned_team",
+        "version",
+        "standard_address",
+        "address_id"
+      ],
+      "title": "Device",
+      "type": "object"
+    },
+    "Reading": {
+      "additionalProperties": false,
+      "properties": {
+        "meter_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Meter Id",
+          "type": "string"
+        },
+        "voltage": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "电压，V。未知填 null，禁止补零。",
+          "title": "Voltage"
+        },
+        "current": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "电流，A。未采集填 null。",
+          "title": "Current"
+        },
+        "sampled_at": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+          "title": "Sampled At",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "VALID",
+            "INVALID",
+            "MISSING"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "online": {
+          "title": "Online",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "meter_id",
+        "voltage",
+        "current",
+        "sampled_at",
+        "quality",
+        "online"
+      ],
+      "title": "Reading",
+      "type": "object"
+    },
+    "RiskFlags": {
+      "additionalProperties": false,
+      "properties": {
+        "important_user": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Important User"
+        },
+        "complaint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Complaint"
+        },
+        "plan_adjustment": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Plan Adjustment"
+        }
+      },
+      "required": [
+        "important_user",
+        "complaint",
+        "plan_adjustment"
+      ],
+      "title": "RiskFlags",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "tenant_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Tenant Id",
+      "type": "string",
+      "description": "供电单位编码，由可信身份或受控快照提供"
+    },
+    "area_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Area Id",
+      "type": "string",
+      "description": "台区编码，必须在当前租户的授权范围内"
+    },
+    "topology_version": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Topology Version",
+      "type": "string",
+      "description": "当前供电关系版本"
+    },
+    "root_ids": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Root Ids",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "供电树根节点编码集合"
+    },
+    "node_refs": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "maxItems": 50000,
+      "minItems": 1,
+      "title": "Node Refs",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "当前版本的所有节点编码"
+    },
+    "edge_refs": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 50000,
+      "title": "Edge Refs",
+      "type": "array",
+      "description": "有效供电边，每项为 [上游节点, 下游节点]"
+    },
+    "meters": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "maxItems": 50000,
+      "minItems": 1,
+      "title": "Meters",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "台区户表目录，户表必须是叶节点"
+    },
+    "readings": {
+      "items": {
+        "$ref": "#/$defs/Reading"
+      },
+      "title": "Readings",
+      "type": "array",
+      "description": "原始量测列表，单户表每时刻最多一条"
+    },
+    "alarms": {
+      "items": {
+        "$ref": "#/$defs/Alarm"
+      },
+      "title": "Alarms",
+      "type": "array",
+      "description": "历史告警列表，缺少记录时不得推断失压"
+    },
+    "devices": {
+      "patternProperties": {
+        "^[A-Za-z0-9_-]{1,64}$": {
+          "$ref": "#/$defs/Device"
+        }
+      },
+      "title": "Devices",
+      "type": "object",
+      "description": "以设备号为键的档案映射，允许缺档，缺档时禁止派单"
+    },
+    "risk": {
+      "$ref": "#/$defs/RiskFlags",
+      "description": "三个风险事实，逐项保留未知值"
+    },
+    "active_order_nodes": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "title": "Active Order Nodes",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "已有活动工单的节点编号集合"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "area_id",
+    "topology_version",
+    "root_ids",
+    "node_refs",
+    "edge_refs",
+    "meters",
+    "readings",
+    "alarms",
+    "devices",
+    "risk",
+    "active_order_nodes"
+  ],
+  "title": "Snapshot",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "台区快照"
+}

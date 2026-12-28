@@ -1,0 +1,121 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "open_closed": {
+      "enum": [
+        "OPEN",
+        "CLOSED",
+        "UNKNOWN"
+      ],
+      "title": "Open Closed",
+      "type": "string",
+      "description": "设备开关状态"
+    },
+    "quality": {
+      "enum": [
+        "VALID",
+        "INVALID"
+      ],
+      "title": "Quality",
+      "type": "string",
+      "description": "上游数据质量标志"
+    },
+    "sampled_at": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+      "title": "Sampled At",
+      "type": "string",
+      "description": "采集时刻，不用入库时间代替"
+    },
+    "ownership": {
+      "enum": [
+        "UTILITY",
+        "CUSTOMER",
+        "UNKNOWN"
+      ],
+      "title": "Ownership",
+      "type": "string",
+      "description": "产权类别，不能根据设备名称推断"
+    },
+    "verified": {
+      "title": "Verified",
+      "type": "boolean",
+      "description": "产权是否已核实"
+    },
+    "owner_org": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Owner Org",
+      "description": "权属单位编码"
+    },
+    "assigned_team": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Assigned Team",
+      "description": "责任班组号，来自设备档案"
+    },
+    "version": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Version",
+      "type": "string",
+      "description": "设备权属档案版本编码"
+    },
+    "standard_address": {
+      "anyOf": [
+        {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Standard Address",
+      "description": "权威标准地址文本"
+    },
+    "address_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Address Id",
+      "description": "标准地址编码，与地址文本成对出现"
+    }
+  },
+  "required": [
+    "open_closed",
+    "quality",
+    "sampled_at",
+    "ownership",
+    "verified",
+    "owner_org",
+    "assigned_team",
+    "version",
+    "standard_address",
+    "address_id"
+  ],
+  "title": "Device",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "设备档案与开关状态"
+}

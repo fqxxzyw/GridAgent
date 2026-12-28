@@ -1,0 +1,186 @@
+{
+  "tenant_id": "ORG001",
+  "area_id": "T001",
+  "topology_version": "TOPO-V001",
+  "root_ids": [
+    "T001"
+  ],
+  "node_refs": [
+    "T001",
+    "F01",
+    "F02",
+    "B01",
+    "B02",
+    "B03",
+    "M001",
+    "M002",
+    "M003",
+    "M004",
+    "M005"
+  ],
+  "edge_refs": [
+    [
+      "T001",
+      "F01"
+    ],
+    [
+      "T001",
+      "F02"
+    ],
+    [
+      "F01",
+      "B01"
+    ],
+    [
+      "F01",
+      "B02"
+    ],
+    [
+      "F02",
+      "B03"
+    ],
+    [
+      "B01",
+      "M001"
+    ],
+    [
+      "B01",
+      "M002"
+    ],
+    [
+      "B02",
+      "M003"
+    ],
+    [
+      "B03",
+      "M004"
+    ],
+    [
+      "B03",
+      "M005"
+    ]
+  ],
+  "meters": [
+    "M001",
+    "M002",
+    "M003",
+    "M004",
+    "M005"
+  ],
+  "readings": [
+    {
+      "meter_id": "M001",
+      "voltage": 0.0,
+      "current": null,
+      "sampled_at": "2026-12-19T13:53:55.349909Z",
+      "quality": "VALID",
+      "online": true
+    },
+    {
+      "meter_id": "M001",
+      "voltage": 0.0,
+      "current": null,
+      "sampled_at": "2026-12-19T13:54:03.349909Z",
+      "quality": "VALID",
+      "online": true
+    },
+    {
+      "meter_id": "M002",
+      "voltage": 0.0,
+      "current": null,
+      "sampled_at": "2026-12-19T13:53:55.349909Z",
+      "quality": "VALID",
+      "online": true
+    },
+    {
+      "meter_id": "M002",
+      "voltage": 0.0,
+      "current": null,
+      "sampled_at": "2026-12-19T13:54:03.349909Z",
+      "quality": "VALID",
+      "online": true
+    },
+    {
+      "meter_id": "M003",
+      "voltage": 0.0,
+      "current": null,
+      "sampled_at": "2026-12-19T13:53:55.349909Z",
+      "quality": "VALID",
+      "online": true
+    },
+    {
+      "meter_id": "M003",
+      "voltage": 0.0,
+      "current": null,
+      "sampled_at": "2026-12-19T13:54:03.349909Z",
+      "quality": "VALID",
+      "online": true
+    },
+    {
+      "meter_id": "M004",
+      "voltage": 221.0,
+      "current": null,
+      "sampled_at": "2026-12-19T13:53:55.349909Z",
+      "quality": "VALID",
+      "online": true
+    },
+    {
+      "meter_id": "M004",
+      "voltage": 220.0,
+      "current": null,
+      "sampled_at": "2026-12-19T13:54:03.349909Z",
+      "quality": "VALID",
+      "online": true
+    },
+    {
+      "meter_id": "M005",
+      "voltage": 219.0,
+      "current": null,
+      "sampled_at": "2026-12-19T13:53:55.349909Z",
+      "quality": "VALID",
+      "online": true
+    },
+    {
+      "meter_id": "M005",
+      "voltage": 220.0,
+      "current": null,
+      "sampled_at": "2026-12-19T13:54:03.349909Z",
+      "quality": "VALID",
+      "online": true
+    }
+  ],
+  "alarms": [
+    {
+      "alarm_id": "A001",
+      "type": "OUTAGE",
+      "occurred_at": "2026-12-19T13:53:53.349909Z",
+      "cleared_at": null,
+      "source": "METER",
+      "meter_ids": [
+        "M001",
+        "M002",
+        "M003"
+      ]
+    }
+  ],
+  "devices": {
+    "F01": {
+      "open_closed": "CLOSED",
+      "quality": "VALID",
+      "sampled_at": "2026-12-19T13:54:03.349909Z",
+      "ownership": "UTILITY",
+      "verified": true,
+      "owner_org": "ORG001",
+      "assigned_team": "TEAM007",
+      "version": "V001",
+      "standard_address": "T001台区F01分支箱",
+      "address_id": "ADDR001"
+    }
+  },
+  "risk": {
+    "important_user": false,
+    "complaint": false,
+    "plan_adjustment": false
+  },
+  "active_order_nodes": []
+}

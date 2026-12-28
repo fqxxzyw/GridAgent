@@ -1,0 +1,97 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "fault_type": {
+      "enum": [
+        "SUSPECTED_MULTI_USER_OUTAGE",
+        "SUSPECTED_SINGLE_USER_OUTAGE",
+        "TRANSIENT_INTERRUPTION",
+        "COMMUNICATION_FAILURE",
+        "UNKNOWN"
+      ],
+      "title": "Fault Type",
+      "type": "string",
+      "description": "研判分类，不能作为现场确诊结论"
+    },
+    "affected_meters": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "title": "Affected Meters",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "本事件内有异常量测证据的户表，去重"
+    },
+    "normal_meters": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "title": "Normal Meters",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "快照中有正常量测证据的户表"
+    },
+    "unknown_meters": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "title": "Unknown Meters",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "快照中无法确定状态的户表"
+    },
+    "evidence_ids": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "证据引用，按租户与任务回查"
+    },
+    "evidence_sufficient": {
+      "title": "Evidence Sufficient",
+      "type": "boolean",
+      "description": "证据是否充分"
+    },
+    "uncertainty_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncertainty Reasons",
+      "type": "array",
+      "description": "不确定原因码，可为空列表"
+    },
+    "protection_tags": {
+      "items": {
+        "enum": [
+          "OVERCURRENT",
+          "LEAKAGE"
+        ],
+        "type": "string"
+      },
+      "title": "Protection Tags",
+      "type": "array",
+      "description": "有保护告警支持的附加标签"
+    }
+  },
+  "required": [
+    "fault_type",
+    "affected_meters",
+    "normal_meters",
+    "unknown_meters",
+    "evidence_ids",
+    "evidence_sufficient",
+    "uncertainty_reasons",
+    "protection_tags"
+  ],
+  "title": "DiagnosisResult",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "停电归因"
+}

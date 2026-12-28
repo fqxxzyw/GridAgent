@@ -1,0 +1,61 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Doc Id",
+      "type": "string",
+      "description": "文档编号"
+    },
+    "clause_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Clause Id",
+      "type": "string",
+      "description": "条款编号，在同版本、同文档内唯一"
+    },
+    "page": {
+      "minimum": 1,
+      "title": "Page",
+      "type": "integer",
+      "description": "来源页码，从 1 开始"
+    },
+    "text": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string",
+      "description": "规程原文"
+    },
+    "keywords": {
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Keywords",
+      "type": "array",
+      "description": "只读检索关键词"
+    },
+    "scope": {
+      "enum": [
+        "DISPATCH",
+        "QA"
+      ],
+      "title": "Scope",
+      "type": "string",
+      "description": "适用业务范围，问答条款不能用于派单放行"
+    }
+  },
+  "required": [
+    "doc_id",
+    "clause_id",
+    "page",
+    "text",
+    "keywords",
+    "scope"
+  ],
+  "title": "Clause",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "规程条款"
+}

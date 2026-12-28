@@ -1,0 +1,39 @@
+{
+  "tenant_id": "ORG001",
+  "policy_version": "DEMO-V001",
+  "effective_from": "2026-12-16T16:00:00Z",
+  "effective_to": "2027-01-16T16:00:00Z",
+  "clauses": [
+    {
+      "doc_id": "DEMO",
+      "clause_id": "D1",
+      "page": 1,
+      "text": "演示派单须核对产权、设备、责任班组、地址和有效证据。高风险需双人分工审核。",
+      "keywords": [],
+      "scope": "DISPATCH"
+    },
+    {
+      "doc_id": "DEMO",
+      "clause_id": "Q1",
+      "page": 2,
+      "text": "演示流程中，产权不明转人工核查，客户产权转客户服务。",
+      "keywords": [
+        "产权",
+        "表后"
+      ],
+      "scope": "QA"
+    },
+    {
+      "doc_id": "DEMO",
+      "clause_id": "Q2",
+      "page": 2,
+      "text": "演示流程中，重要用户、投诉标记、计划调整和批量导入都需要独立审核。",
+      "keywords": [
+        "审核",
+        "高风险",
+        "导入"
+      ],
+      "scope": "QA"
+    }
+  ]
+}

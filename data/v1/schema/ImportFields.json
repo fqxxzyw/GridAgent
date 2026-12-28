@@ -1,0 +1,48 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "external_ref": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "External Ref",
+      "type": "string",
+      "description": "导入来源单号，映射到事件号"
+    },
+    "area_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Area Id",
+      "type": "string",
+      "description": "台区编码，必须在当前租户的授权范围内"
+    },
+    "device_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Device Id",
+      "type": "string",
+      "description": "导入方申报的设备号，需在台区拓扑内复核"
+    },
+    "fault_type": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Fault Type",
+      "type": "string",
+      "description": "导入方申报的类型，OUTAGE 或与研判分类相同才能继续，其他转人工"
+    },
+    "description": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Description",
+      "type": "string",
+      "description": "工单描述，不能覆盖权威资产字段"
+    }
+  },
+  "required": [
+    "external_ref",
+    "area_id",
+    "device_id",
+    "fault_type",
+    "description"
+  ],
+  "title": "ImportFields",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "工单导入行"
+}

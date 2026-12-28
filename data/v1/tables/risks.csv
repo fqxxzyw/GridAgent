@@ -1,0 +1,16 @@
+﻿case_id,tenant_id,area_id,event_id,important_user,complaint,plan_adjustment
+normal_auto,ORG001,T001,EVT001,false,false,false
+high_risk_review,ORG001,T001,EVT-HR-001,true,true,false
+transient_alarm,ORG001,T001,EVT-TR-001,false,false,false
+voltage_abnormal,ORG001,T001,EVT-VA-001,false,false,false
+cross_branch_normal,ORG001,T001,EVT-CB-001,false,false,false
+ownership_unknown,ORG001,T001,EVT-OW-001,false,false,false
+device_open,ORG001,T001,EVT-OP-001,false,false,false
+stale_telemetry,ORG001,T001,EVT-ST-001,false,false,false
+missing_risk_flag,ORG001,T001,EVT-MR-001,\N,false,false
+communication,ORG001,T001,EVT010,false,false,false
+customer,ORG001,T001,EVT011,false,false,false
+import,ORG001,T001,IMP001,false,false,false
+automatic_event,ORG001,T001,EVT013,false,false,false
+missing_reading,ORG001,T001,EVT014,false,false,false
+expired_policy,ORG001,T001,EVT015,false,false,false

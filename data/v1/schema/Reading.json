@@ -1,0 +1,70 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "meter_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Meter Id",
+      "type": "string",
+      "description": "户表编码，保留前导零"
+    },
+    "voltage": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "电压，V。未知填 null，禁止补零。",
+      "title": "Voltage"
+    },
+    "current": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "电流，A。未采集填 null。",
+      "title": "Current"
+    },
+    "sampled_at": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+      "title": "Sampled At",
+      "type": "string",
+      "description": "采集时刻，不用入库时间代替"
+    },
+    "quality": {
+      "enum": [
+        "VALID",
+        "INVALID",
+        "MISSING"
+      ],
+      "title": "Quality",
+      "type": "string",
+      "description": "上游数据质量标志"
+    },
+    "online": {
+      "title": "Online",
+      "type": "boolean",
+      "description": "通信在线状态，离线不等于断电"
+    }
+  },
+  "required": [
+    "meter_id",
+    "voltage",
+    "current",
+    "sampled_at",
+    "quality",
+    "online"
+  ],
+  "title": "Reading",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "户表量测"
+}

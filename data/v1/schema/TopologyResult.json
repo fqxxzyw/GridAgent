@@ -1,0 +1,113 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "common_ancestor": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Common Ancestor",
+      "description": "共同上游节点，仅用于缩小核查范围"
+    },
+    "suspected_node": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Suspected Node",
+      "description": "通过反证与产权核验的候选设备"
+    },
+    "topology_version": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Topology Version",
+      "type": "string",
+      "description": "当前供电关系版本"
+    },
+    "ownership": {
+      "enum": [
+        "UTILITY",
+        "CUSTOMER",
+        "UNKNOWN"
+      ],
+      "title": "Ownership",
+      "type": "string",
+      "description": "产权类别，不能根据设备名称推断"
+    },
+    "ownership_verified": {
+      "title": "Ownership Verified",
+      "type": "boolean",
+      "description": "产权核验状态"
+    },
+    "standard_address": {
+      "anyOf": [
+        {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Standard Address",
+      "description": "权威标准地址文本"
+    },
+    "assigned_team": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Assigned Team",
+      "description": "责任班组号，来自设备档案"
+    },
+    "evidence_ids": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array",
+      "uniqueItems": true,
+      "description": "证据引用，按租户与任务回查"
+    },
+    "uncertainty_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncertainty Reasons",
+      "type": "array",
+      "description": "不确定原因码，可为空列表"
+    }
+  },
+  "required": [
+    "common_ancestor",
+    "suspected_node",
+    "topology_version",
+    "ownership",
+    "ownership_verified",
+    "standard_address",
+    "assigned_team",
+    "evidence_ids",
+    "uncertainty_reasons"
+  ],
+  "title": "TopologyResult",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "拓扑与责任判定"
+}
